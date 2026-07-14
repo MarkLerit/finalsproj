@@ -1,0 +1,61 @@
+@if (isOpen() && currentUser()) {
+  <div class="fixed bottom-0 right-4 w-96 h-[600px] bg-white rounded-t-lg shadow-2xl flex flex-col z-50 border border-gray-300">
+    <!-- Header -->
+    <div class="p-3 bg-orange-500 text-white rounded-t-lg flex justify-between items-center shadow-md">
+      @if (activeConversation(); as convo) {
+        <div class="flex items-center gap-3">
+          <button (click)="backToConversations()" class="text-white hover:bg-orange-600 p-1 rounded-full">&larr;</button>
+          <img [src]="getReceiverAvatar(convo)" alt="avatar" class="w-8 h-8 rounded-full object-cover">
+          <h3 class="font-bold text-lg">{{ getReceiverName(convo) }}</h3>
+        </div>
+      } @else {
+        <h3 class="font-bold text-lg">Chats</h3>
+      }
+      <button (click)="chatService.closeWidget()" class="text-white font-bold text-xl hover:bg-orange-600 px-2 rounded-full">&times;</button>
+    </div>
+
+    <!-- Body -->
+    <div #messageContainer class="flex-grow overflow-y-auto bg-gray-50">
+      @if (activeConversation()) {
+        <!-- Message View -->
+        <div class="p-4 space-y-4">
+          @for (msg of messages(); track msg._id) {
+            <div class="flex" [ngClass]="{'justify-end': isOwnMessage(msg), 'justify-start': !isOwnMessage(msg)}">
+              <div class="max-w-xs px-4 py-2 rounded-lg shadow-sm" [ngClass]="{'bg-orange-500 text-white': isOwnMessage(msg), 'bg-white text-gray-800': !isOwnMessage(msg)}">
+                {{ msg.text }}
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <!-- Conversation List -->
+        <div>
+          @for (convo of conversations(); track convo._id) {
+            <div (click)="selectConversation(convo)" class="p-4 flex items-center gap-4 cursor-pointer hover:bg-gray-100 border-b">
+              <img [src]="getReceiverAvatar(convo)" alt="avatar" class="w-10 h-10 rounded-full object-cover">
+              <div class="flex-grow overflow-hidden">
+                <p class="font-semibold">{{ getReceiverName(convo) }}</p>
+                <p class="text-sm text-gray-500 truncate">{{ convo.lastMessage?.text || 'No messages yet...' }}</p>
+              </div>
+            </div>
+          }
+          @if (conversations().length === 0) {
+            <p class="p-8 text-center text-gray-500">No conversations yet. Start a chat from a store page!</p>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Footer / Input -->
+    @if (activeConversation()) {
+      <div class="p-3 border-t bg-white">
+        <form (ngSubmit)="sendMessage()" class="flex gap-2">
+          <input [ngModel]="newMessage()" (ngModelChange)="newMessage.set($event)" name="newMessage" type="text" placeholder="Type a message..." class="flex-grow px-3 py-2 border rounded-full focus:outline-none focus:ring-2 focus:ring-orange-400">
+          <button type="submit" class="px-4 py-2 bg-orange-500 text-white rounded-full font-semibold hover:bg-orange-600 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M10.894 2.553a1 1 0 00-1.788 0l-7 14a1 1 0 001.169 1.409l5-1.429A1 1 0 009 15.571V11a1 1 0 112 0v4.571a1 1 0 00.725.962l5 1.428a1 1 0 001.17-1.408l-7-14z" /></svg>
+          </button>
+        </form>
+      </div>
+    }
+  </div>
+}

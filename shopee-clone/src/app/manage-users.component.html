@@ -1,0 +1,103 @@
+<div class="bg-white rounded-lg shadow-sm">
+  <h1 class="text-2xl font-bold p-6 border-b">Manage Users</h1>
+
+  <!-- Tabs -->
+  <div class="px-6 border-b">
+    <nav class="flex space-x-4">
+      <button
+        (click)="setTab('all')"
+        [ngClass]="{
+          'border-orange-500 text-orange-600': activeTab() === 'all',
+          'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': activeTab() !== 'all'
+        }"
+        class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
+      >
+        All Users
+      </button>
+      <button
+        (click)="setTab('pending')"
+        [ngClass]="{
+          'border-orange-500 text-orange-600': activeTab() === 'pending',
+          'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300': activeTab() !== 'pending'
+        }"
+        class="whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm"
+      >
+        Pending Store Owners
+      </button>
+    </nav>
+  </div>
+
+  <!-- Loading Feedback State -->
+  @if (loading()) {
+    <div class="p-8 text-center text-sm font-medium text-gray-500">
+      <span class="animate-pulse">Fetching records from Mockoon server...</span>
+    </div>
+  }
+
+  <!-- Error Alert State -->
+  @if (errorMessage()) {
+    <div class="m-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-md text-sm">
+      <strong>Network Fetch Failure:</strong> {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- Users Table -->
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-gray-200">
+      <thead class="bg-gray-50">
+        <tr>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role & Status</th>
+          <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="bg-white divide-y divide-gray-200">
+        <!-- Loop over filtered users; fallback validation checks for id or _id structures -->
+        @for (user of filteredUsers(); track user.id || user._id) {
+          <tr>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ user.name }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ user.email }}</td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+              <span class="font-semibold text-xs uppercase tracking-wider bg-gray-100 px-2 py-0.5 rounded">{{ user.role }}</span> /
+              <span
+                [ngClass]="{
+                  'bg-yellow-100 text-yellow-800': user.status === 'pending',
+                  'bg-green-100 text-green-800': user.status === 'approved',
+                  'bg-red-100 text-red-800': user.status === 'denied' || user.status === 'deactivated'
+                }"
+                class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full capitalize"
+              >
+                {{ user.status }}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-2">
+              <!-- Actions supporting both 'store-owner' and structural 'seller' definitions -->
+              <ng-container *ngIf="(user.role === 'store-owner' || user.role === 'seller') && user.status === 'pending'">
+                <button (click)="updateUserStatus(user.id || user._id, 'approved')" class="text-green-600 hover:text-green-900 font-semibold">Approve</button>
+                <button (click)="updateUserStatus(user.id || user._id, 'denied')" class="text-red-600 hover:text-red-900 font-semibold">Deny</button>
+              </ng-container>
+              
+              <ng-container *ngIf="(user.role === 'store-owner' || user.role === 'seller') && user.status === 'approved'">
+                <button (click)="updateUserStatus(user.id || user._id, 'deactivated')" class="text-red-600 hover:text-red-900 font-semibold">Deactivate</button>
+              </ng-container>
+              
+              <ng-container *ngIf="(user.role === 'store-owner' || user.role === 'seller') && (user.status === 'deactivated' || user.status === 'denied')">
+                <button (click)="updateUserStatus(user.id || user._id, 'approved')" class="text-green-600 hover:text-green-900 font-semibold">Re-Activate</button>
+              </ng-container>
+            </td>
+          </tr>
+        } @empty {
+          <!-- Empty State Catch -->
+          @if (!loading()) {
+            <tr>
+              <td colspan="4" class="px-6 py-12 text-center text-sm text-gray-500">
+                No user entities match the active grid selection criteria. Create a record using your registration view!
+              </td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

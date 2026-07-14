@@ -1,0 +1,239 @@
+@if (isLoading) {
+  <div class="text-center p-12 text-gray-500">Loading store details...</div>
+} @else {
+  @if (vendor) {
+    <div class="bg-white rounded-lg shadow-md mb-8 overflow-hidden">
+      <div class="p-4 border-b flex justify-end">
+        <button (click)="goBack()" class="flex items-center gap-1 text-sm font-medium text-gray-500 md:hover:text-orange-600 active:text-orange-600 transition-colors">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          <span>Back</span>
+        </button>
+      </div>
+      <div class="h-48 bg-gradient-to-r from-orange-50 to-red-100 relative">
+        @if (vendor.location && vendor.location.coordinates && vendor.location.coordinates[0] !== 0) {
+          <div id="store-map" class="h-full w-full opacity-40"></div>
+        }
+      </div>
+      <div class="p-6 flex flex-col sm:flex-row items-center sm:items-start gap-6 -mt-20 relative z-10">
+        <img [src]="vendor.profileImageUrl ? apiUrl + vendor.profileImageUrl : 'https://via.placeholder.com/150/f97316/FFFFFF?text=' + (vendor.name?.charAt(0) || 'S')"
+             alt="{{ vendor.name }}'s profile picture" 
+             class="w-32 h-32 rounded-full object-cover bg-gray-200 border-4 border-white shadow-lg flex-shrink-0">
+        <div class="flex-grow text-center sm:text-left pt-8">
+          <h1 class="text-3xl font-bold text-gray-800">{{ vendor.name }}</h1>
+          <p class="text-sm text-gray-500 mt-1">Member since {{ vendor.createdAt | date: 'longDate' }}</p>
+          @if (vendorReviewCount > 0) {
+            <div class="mt-2 flex items-center justify-center sm:justify-start gap-1 text-sm">
+              <span class="font-semibold text-orange-500">{{ vendorAverageRating.toFixed(1) }}</span>
+              <div class="flex items-center text-yellow-400">
+                @for (i of [1,2,3,4,5]; track i) { <svg class="w-4 h-4" [class.text-gray-300]="i > vendorAverageRating" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg> }
+              </div>
+              <span class="text-gray-500 ml-2">({{ vendorReviewCount }} ratings)</span>
+            </div>
+          }
+          <div class="mt-4 flex items-center justify-center sm:justify-start gap-4">
+            
+            <!-- Chat Now Button -->
+            <button (click)="chatWithVendor()" class="px-5 py-2 bg-orange-500 text-white text-sm font-semibold rounded-md md:hover:bg-orange-600 active:bg-orange-700 flex items-center gap-2 shadow-sm transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              </svg>
+              <span>Chat Now</span>
+            </button>
+
+            <!-- View Location Button -->
+            <button (click)="openMapModal()" class="px-5 py-2 bg-gray-100 border border-gray-300 text-gray-800 text-sm font-semibold rounded-md md:hover:bg-gray-200 active:bg-gray-300 flex items-center gap-2 transition-all">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>View Location</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex-shrink-0 grid grid-cols-2 sm:grid-cols-1 gap-x-8 gap-y-3 text-sm pt-8 text-center sm:text-left">
+          <div><span class="font-medium text-gray-500">Products:</span> <span class="text-orange-600 font-semibold ml-2">{{ products?.length || 0 }}</span></div>
+          <div><span class="font-medium text-gray-500">Ratings:</span> <span class="text-orange-600 font-semibold ml-2">{{ vendorReviewCount > 0 ? vendorAverageRating.toFixed(1) : 'N/A' }}</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category Filter Pills Component Fixed -->
+    @if (categories.length > 0) {
+      <div class="mb-8 p-4 bg-white rounded-lg shadow-sm">
+        <h3 class="font-bold text-lg mb-3">Categories</h3>
+        <div class="flex flex-wrap gap-2">
+          @for (category of categories; track category) {
+            <button (click)="changeCategory(category)"
+                    [class]="selectedCategory === category ? 'bg-orange-500 text-white' : 'bg-gray-100 text-gray-700 md:hover:bg-orange-100 md:hover:text-orange-700'"
+                    class="text-sm font-medium px-4 py-1.5 rounded-full active:bg-orange-200 transition-colors cursor-pointer border border-transparent">
+              {{ category }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+
+    <div class="mb-8 p-4 bg-white rounded-lg shadow-sm flex flex-col md:flex-row gap-4 items-center">
+      <div class="relative flex-grow w-full md:w-auto">
+        <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Search within this store..." class="w-full p-2 pl-10 border rounded-md focus:ring-orange-500 focus:border-orange-500">
+        <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+      </div>
+      <div class="flex-shrink-0">
+        <label for="category-filter" class="text-sm font-medium text-gray-700 mr-2">Category:</label>
+        <select id="category-filter" [(ngModel)]="selectedCategory" (ngModelChange)="applyFilters()" class="p-2 border rounded-md bg-white focus:ring-orange-500 focus:border-orange-500">
+          @for(category of categories; track category) {
+            <option [value]="category">{{category}}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    <h2 class="text-2xl font-bold mb-6">Products from {{ vendor.name }}</h2>
+    @if (filteredProducts && filteredProducts.length > 0) {
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+        @for (product of filteredProducts; track product._id) {
+          <div (click)="openProductModal(product)" class="group block bg-white rounded-lg shadow-md md:hover:shadow-xl active:scale-[0.98] transition-all duration-300 overflow-hidden cursor-pointer">
+            <img [src]="apiUrl + product.imageUrl" [alt]="product.name" class="w-full h-48 object-cover bg-gray-100 md:group-hover:scale-105 transition-transform duration-300">
+            <div class="p-4">
+              <h3 class="text-sm font-medium text-gray-800 truncate">{{ product.name }}</h3>
+              <p class="text-lg font-bold text-orange-500 mt-2">${{ product.price.toFixed(2) }}</p>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="text-center bg-white p-12 rounded-lg shadow-md">
+        <p class="text-gray-600">No products found matching the criteria.</p>
+      </div>
+    }
+  } @else {
+    <div class="text-center bg-white p-12 rounded-lg shadow-md">
+      <h2 class="text-2xl font-semibold text-gray-700">Store Not Found</h2>
+      <p class="text-gray-500 mt-4">The store you are looking for does not exist.</p>
+    </div>
+  }
+}
+
+<!-- Product Modal -->
+<div *ngIf="selectedProduct" (click)="closeProductModal()" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60 backdrop-blur-sm p-4">
+  <div (click)="$event.stopPropagation()" class="bg-white rounded-xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col md:flex-row relative">
+    
+    <button (click)="closeProductModal()" class="absolute top-3 right-3 text-gray-400 hover:text-gray-700 bg-gray-100 rounded-full p-2 transition-colors z-10">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+
+    <div class="w-full md:w-1/2 bg-gray-100 flex items-center justify-center h-64 md:h-auto max-h-[400px]">
+      <img *ngIf="selectedProduct.imageUrl" [src]="apiUrl + selectedProduct.imageUrl" [alt]="selectedProduct.name" class="w-full h-full object-cover">
+      <span *ngIf="!selectedProduct.imageUrl" class="text-gray-400 font-medium">No Preview Available</span>
+    </div>
+
+    <div class="w-full md:w-1/2 p-6 flex flex-col justify-between">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-orange-500 bg-orange-50 px-2.5 py-1 rounded-full">Product Details</span>
+        <h2 class="text-2xl font-bold text-gray-900 mt-3 mb-2">{{ selectedProduct.name }}</h2>
+        
+        <div class="flex items-center gap-2 mb-2">
+          @if(selectedProduct.reviewCount > 0) {
+            <div class="flex items-center">
+              @for (i of [1,2,3,4,5]; track i) {
+                <svg class="w-4 h-4" [ngClass]="i <= selectedProduct.averageRating ? 'text-yellow-400' : 'text-gray-300'" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+              }
+            </div>
+            <span class="text-sm text-gray-600">{{ selectedProduct.averageRating.toFixed(1) }}</span>
+            <span class="text-sm text-gray-400">({{ selectedProduct.reviewCount }} reviews)</span>
+          } @else {
+            <span class="text-sm text-gray-500">No reviews yet</span>
+          }
+        </div>
+
+        <p class="text-gray-600 text-sm leading-relaxed mb-4 overflow-y-auto max-h-32">
+          {{ selectedProduct.description || 'No descriptive information provided by shop manager.' }}
+        </p>
+
+        @if (selectedProduct.reviews && selectedProduct.reviews.length > 0) {
+          <div class="border-t pt-4 mt-4">
+              <h4 class="font-bold text-sm mb-2">Customer Reviews</h4>
+              <div class="space-y-4 max-h-24 overflow-y-auto pr-2">
+                  @for(review of selectedProduct.reviews; track review._id) {
+                      <div class="text-sm border-b pb-2 last:border-b-0">
+                          <div class="flex justify-between items-center">
+                              <span class="font-semibold">{{ review.name }}</span>
+                              <div class="flex items-center">
+                                  @for (i of [1,2,3,4,5]; track i) {
+                                      <svg class="w-3 h-3" [ngClass]="i <= review.rating ? 'text-yellow-400' : 'text-gray-300'" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                                  }
+                              </div>
+                          </div>
+                          <p class="text-gray-600 mt-1">{{ review.comment }}</p>
+                      </div>
+                  }
+              </div>
+          </div>
+        }
+      </div>
+
+      <div>
+        <div class="flex items-baseline gap-2 mb-4">
+          <span class="text-3xl font-extrabold text-orange-500">${{ selectedProduct.price | number:'1.2-2' }}</span>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-gray-500 mb-4 border-t pt-3">
+          <span>Category: <strong class="text-gray-800 font-medium">{{ selectedProduct.category }}</strong></span>
+          <span>Availability: 
+            <strong [class.text-green-600]="selectedProduct.stock > 0" [class.text-red-500]="selectedProduct.stock === 0">
+              {{ selectedProduct.stock > 0 ? selectedProduct.stock + ' units left' : 'Out of Stock' }}
+            </strong>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button (click)="chatWithVendor()" class="w-full bg-orange-100 text-orange-600 hover:bg-orange-200 font-bold py-3 px-4 rounded-lg transition-colors flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" /></svg>
+            Chat Now
+          </button>
+          <button (click)="addToCart(selectedProduct); closeProductModal()" [disabled]="selectedProduct.stock === 0" class="w-full bg-orange-500 hover:bg-orange-600 disabled:bg-gray-300 disabled:text-gray-500 text-white font-bold py-3 px-4 rounded-lg transition-colors shadow-md flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L11 22.5M17 13l-4 9.5M5 21h14" /></svg>
+            Add To Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Auth Warning Modal -->
+<div *ngIf="showAuthWarningModal" (click)="closeAuthWarningModal()" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-60">
+  <div (click)="$event.stopPropagation()" class="bg-white rounded-lg shadow-xl w-full max-w-sm p-8 text-center">
+    <h2 class="text-2xl font-bold mb-4">Please Log In</h2>
+    <p class="text-gray-600 mb-6">You need to be logged in to add items to your cart.</p>
+    <div class="flex flex-col gap-4">
+      <a routerLink="/login" (click)="closeAuthWarningModal()" class="w-full px-4 py-3 bg-orange-500 text-white font-bold rounded-md hover:bg-orange-600">
+        Log In
+      </a>
+      <a routerLink="/register" (click)="closeAuthWarningModal()" class="w-full px-4 py-3 bg-gray-200 text-gray-800 font-bold rounded-md hover:bg-gray-300">
+        Sign Up
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Map Modal Panel Layout -->
+<div [ngClass]="isMapModalOpen ? 'flex' : 'hidden'" (click)="closeMapModal()" class="fixed inset-0 z-50 items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+  <div (click)="$event.stopPropagation()" class="bg-white rounded-xl shadow-2xl max-w-2xl w-full overflow-hidden relative flex flex-col">
+    <button (click)="closeMapModal()" class="absolute top-3 right-3 text-gray-500 md:hover:text-gray-800 active:scale-95 bg-white rounded-full p-2 transition-all z-[500] shadow-md border">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+    <div class="p-6 border-b bg-white relative z-[500]">
+      <h3 class="text-lg font-bold text-gray-800">Store Location Map</h3>
+    </div>
+    <div class="w-full bg-gray-100 relative" style="height: 450px;">
+      <div id="modal-store-map" class="absolute inset-0 w-full h-full z-10"></div>
+    </div>
+  </div>
+</div>

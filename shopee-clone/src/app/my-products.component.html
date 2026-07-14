@@ -1,0 +1,81 @@
+<div class="bg-white rounded-lg shadow-sm overflow-hidden">
+  <div class="flex justify-between items-center p-4 border-b">
+    <h3 class="text-lg font-bold">My Products</h3>
+    <button (click)="openModal()" class="px-4 py-2 bg-orange-500 text-white text-sm rounded-md hover:bg-orange-600">
+      Add New Product
+    </button>
+  </div>
+  <table class="min-w-full">
+    <thead class="bg-gray-50">
+      <tr>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product Name</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="bg-white divide-y divide-gray-200">
+      <tr *ngFor="let product of products">
+        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ product.name }}</td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${{ product.price.toFixed(2) }}</td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ product.stock }}</td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+          <button (click)="openModal(true, product)" class="text-orange-600 hover:text-orange-900">Edit</button>
+          <button (click)="deleteProduct(product._id)" class="ml-4 text-red-600 hover:text-red-900">Delete</button>
+        </td>
+      </tr>
+      <tr *ngIf="products && products.length === 0">
+        <td colspan="4" class="px-6 py-10 text-center text-sm text-gray-500">You have not added any products yet.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div *ngIf="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+  <div class="bg-white rounded-lg shadow-xl w-full max-w-lg p-6 space-y-4">
+    <div class="flex justify-between items-center">
+      <h3 class="text-xl font-bold">{{ isEditMode ? 'Edit Product' : 'Add New Product' }}</h3>
+      <button (click)="closeModal()" class="text-gray-400 hover:text-gray-600">&times;</button>
+    </div>
+    <form [formGroup]="productForm" (ngSubmit)="onProductSubmit()" class="space-y-4">
+      <div>
+        <label for="product-name" class="block text-sm font-medium text-gray-700">Product Name</label>
+        <input id="product-name" type="text" formControlName="name" class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500" />
+      </div>
+      <div>
+        <label for="product-description" class="block text-sm font-medium text-gray-700">Description</label>
+        <textarea id="product-description" formControlName="description" rows="3" class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500"></textarea>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        <div>
+          <label for="product-price" class="block text-sm font-medium text-gray-700">Price</label>
+          <input id="product-price" type="number" formControlName="price" class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500" />
+        </div>
+        <div>
+          <label for="product-stock" class="block text-sm font-medium text-gray-700">Stock</label>
+          <input id="product-stock" type="number" formControlName="stock" class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500" />
+        </div>
+      </div>
+      <div>
+        <label for="product-imageUrl" class="block text-sm font-medium text-gray-700">Image URL (Optional)</label>
+        <input id="product-imageUrl" type="text" formControlName="imageUrl" class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500" />
+      </div>
+      <div>
+        <label for="product-image" class="block text-sm font-medium text-gray-700">Product Image File</label>
+        <input id="product-image" type="file" (change)="onFileSelected($event)" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-orange-50 file:text-orange-700 hover:file:bg-orange-100" />
+      </div>
+      <div>
+        <label for="product-category" class="block text-sm font-medium text-gray-700">Category</label>
+        <input id="product-category" type="text" formControlName="category" class="w-full px-3 py-2 mt-1 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-orange-500 focus:border-orange-500" />
+      </div>
+      <div class="flex justify-end space-x-3">
+        <button type="button" (click)="closeModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded-md hover:bg-gray-300">
+          Cancel
+        </button>
+        <button type="submit" [disabled]="productForm.invalid" class="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600 disabled:bg-gray-400">
+          {{ isEditMode ? 'Update Product' : 'Save Product' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,12 @@
+@import "tailwindcss/base.css";
+@import "tailwindcss/components.css";
+@import "tailwindcss/utilities.css";
+
+/* Leaflet global stylesheet */
+@import "leaflet/dist/leaflet.css";
+
+#map {
+  display: block;
+  min-height: 320px !important;
+  width: 100% !important;
+}

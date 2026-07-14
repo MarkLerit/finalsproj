@@ -1,0 +1,20 @@
+<div class="flex flex-col md:flex-row gap-8">
+  <!-- Sidebar -->
+  <aside class="w-full md:w-1/4">
+    <div class="p-4 bg-white rounded-lg shadow-sm">
+      <h2 class="text-lg font-bold mb-4 border-b pb-2">Admin Menu</h2>
+      <nav class="flex flex-col space-y-2">
+        <a routerLink="/admin/users" routerLinkActive="text-orange-500 font-semibold bg-orange-100" [routerLinkActiveOptions]="{exact: true}" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-md">Manage Users</a>
+        <a routerLink="/admin/products" routerLinkActive="text-orange-500 font-semibold bg-orange-100" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-md">Manage Products</a>
+        <a routerLink="/admin/orders" routerLinkActive="text-orange-500 font-semibold bg-orange-100" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-md">Manage Orders</a>
+        <a routerLink="/admin/profile" routerLinkActive="text-orange-500 font-semibold bg-orange-100" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-md">Profile</a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <section class="w-full md:w-3/4">
+    <!-- Child routes for the admin dashboard will be rendered here -->
+    <router-outlet></router-outlet>
+  </section>
+</div>
